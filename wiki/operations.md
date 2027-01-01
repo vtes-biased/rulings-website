@@ -11,7 +11,7 @@ Tooling is `mise` + `uv`, npm for the frontend. `mise tasks` lists the tasks in 
 | `mise run typecheck` | `ty check --error-on-warning` — warnings are errors, so a stale ignore fails |
 | `mise run test` | `TESTING=1 uv run pytest` — the whole suite, no opt-outs |
 | `mise run deps-check` | read-only: would `mise run update` pull anything? Non-zero if so. The gate reads the lockfiles, so a fresh clone reports truthfully |
-| `mise run release [minor\|major]` | bump, commit, tag, push. Versioning is `major.minor` only |
+| `mise run release [minor\|major]` | update deps, verify build/lint/typecheck/test, bump, commit, tag, push. Versioning is `major.minor` only |
 | `mise run clean` | drop build artifacts and caches |
 
 Single test: `TESTING=1 uv run pytest tests/test_api.py::test_get_card`. Frontend only:
@@ -63,10 +63,14 @@ handling. `tests/conftest.py` provides them all:
 
 Card data is pinned by the locked krcg version.
 
-## CI
+## CI and release
 
 - **`test.yml`** on every PR and push to `main`: Postgres service, libpq, `npm ci` + build, ruff,
   `ty`, pytest.
+- **Release (`mise run release [minor|major]`)** requires a clean tree, runs `mise run update` first
+  to pull all in-range Python and npm dependency upgrades (surfacing any semver-major npm bumps for
+  manual review), verifies `npm run build`, lint, typecheck and tests, commits any lockfile bumps
+  as `Update dependencies`, then bumps, commits, tags and pushes.
 - **`release.yml`** on a `v*` tag: the same suite as a gate, then wheel + sdist + pinned
   `requirements.txt` attached to a GitHub Release. It publishes artifacts; **it does not deploy.**
 

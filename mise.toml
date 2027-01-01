@@ -89,21 +89,29 @@ exit "$stale"
 '''
 
 [tasks.release]
-description = "Cut a release: bump version (minor|major), commit, tag, push"
+description = "Cut a release: update deps, verify, bump version (minor|major), commit, tag, push"
 usage = 'arg "[bump]" default="minor"'
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 bump="${usage_bump:-minor}"
-git diff --exit-code --quiet
-if mise run deps-check 2>/dev/null; then
-    prompt="Cut release (bump $bump)? [y/N] "
-else
-    echo "⚠ Dependencies are out of date — prefer 'mise run update' before cutting a release."
-    prompt="Release anyway, with stale deps? [y/N] "
+git diff --exit-code --quiet && git diff --cached --exit-code --quiet
+mise run update
+mise run deps-check || true
+npm run build
+mise run lint
+mise run typecheck
+mise run test
+if ! git diff --exit-code --quiet uv.lock package-lock.json; then
+    echo "Dependency updates ready to commit:"
+    git diff --stat uv.lock package-lock.json
 fi
-read -r -p "$prompt" ans
+read -r -p "Cut release (bump $bump)? [y/N] " ans
 [ "$ans" = y ] || [ "$ans" = Y ] || { echo "aborted"; exit 1; }
+if ! git diff --exit-code --quiet uv.lock package-lock.json; then
+    git add uv.lock package-lock.json
+    git commit -m "Update dependencies"
+fi
 new=$(uv version --bump "$bump" --short)
 git add pyproject.toml uv.lock
 git commit -m "release: v$new"
