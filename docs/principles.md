@@ -1,7 +1,7 @@
-# Dogmas
+# Principles
 
-Paradigms chosen by the human. Ingress challenges an incoming ask against this page; egress checks
-the landed change against it. Overturning one is valid work; violating one silently is not.
+Paradigms chosen by the owner. `/intake` challenges an incoming ask against this page; `reviewer`
+checks the landed change against it. Overturning one is valid work; violating one silently is not.
 
 ## Data
 
@@ -41,9 +41,10 @@ to defer.
 **Repetition over false abstraction.** Similar-looking but causally unrelated code stays repeated.
 Never factor on resemblance.
 
-**Comments are for traps only.** The wiki holds the why, the code shows the how. A comment is
+**Comments are for traps only.** `docs/` holds the why, the code shows the how. A comment is
 justified only by a subtle non-local constraint invisible at the point of reading. No narration, no
-changelogs, **no TODOs** — discovered work goes through ingress or gets done now.
+changelogs, **no TODOs** — discovered work goes through `/intake` or gets done now. Code never points
+back at `docs/`.
 
 **Framework idioms as they come.** FastAPI dependency injection (including `Depends()` in argument
 defaults), pydantic dataclasses for the domain, `os.getenv` read at point of use rather than a
@@ -58,14 +59,14 @@ don't make local mistakes, they make non-local ones: unit tests of internals cal
 and tax every change, while integration and non-regression tests catch what matters and survive
 refactors.
 
-- A test is the executable slice of this wiki: each must trace to a declared behaviour. One that maps
-  to no wiki claim is evicted.
+- A test is the executable slice of `docs/`: each must trace to a declared behaviour. One that maps
+  to no docs claim is evicted.
 - **Mocks are banned by default** — a mock that mirrors the code tests the code against itself. Use
   real dependencies (a real Postgres, a real local git remote, temp files) or don't test that path.
   The current harness holds the line; keep it there.
 - Exception: property-style tests for genuinely hazardous invariants (parsing, concurrency) — the
   same spots KISS flags.
-- **Weakening or deleting a test is an egress rejection** unless the wiki-declared behaviour changed.
+- **Weakening or deleting a test is a review rejection** unless the docs-declared behaviour changed.
 
 *(Adopted 2026-08-23.)*
 
@@ -84,9 +85,9 @@ own commits; imperfect commit isolation is acceptable when files overlap.
 Describe the change itself in the message. **GitHub** issue numbers are the exception: when a commit
 fixes a known GitHub issue, close it with a `Fixes #N` line just above the trailers.
 
-## Human inflexion points
+## Owner inflexion points
 
-Interrupt the human only for: a dogma or paradigm choice (short option set plus a recommendation), an
-irreversible or outward-facing action, a genuine change to product scope, or an egress deadlock after
-two rounds. Everything else proceeds. HitL effort goes into the harness, not the code — the ratchet
-turns a correction into a standing rule.
+Interrupt the owner only for: a principle or paradigm choice (short option set plus a
+recommendation), an irreversible or outward-facing action, a genuine change to product scope, or a
+review deadlock after two rounds. Everything else proceeds. Effort goes into the harness, not the
+code — the retrospective turns a repeated correction into a standing rule.

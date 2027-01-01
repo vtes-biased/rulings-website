@@ -1,0 +1,23 @@
+{
+  "board": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "../.claude/hooks/board.py"
+      }
+    ]
+  },
+  "edit-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "../.claude/hooks/edit-guard.py"
+          }
+        ]
+      }
+    ]
+  }
+}

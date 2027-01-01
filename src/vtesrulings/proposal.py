@@ -165,7 +165,7 @@ class Manager:
     ) -> models.Ruling:
         """The ruling a card effectively sees for one of its groups' rulings: the per-card text
         override when present (references still shared from the base ruling), else prefix + base
-        text. An override subsumes the prefix for that one ruling. See wiki/rulings-format.md."""
+        text. An override subsumes the prefix for that one ruling."""
         override = ruling.overrides.get(card_uid)
         if override is not None:
             text = override

@@ -2,7 +2,7 @@
 # yamllint disable rule:line-length
 # Who can decrypt secrets/*.sops.yaml: the admins' SSH public keys (ssh-ed25519 or ssh-rsa) as age
 # recipients, lionel-panhaleux's two here. Public, safe to commit. After changing the list,
-# `sops updatekeys secrets/*.sops.yaml` re-keys them (wiki/deploy.md). Keep it pinned and reviewed:
+# `sops updatekeys secrets/*.sops.yaml` re-keys them (docs/deploy.md). Keep it pinned and reviewed:
 # a hijacked GitHub account can swap the keys it serves, never refetch blindly.
 creation_rules:
   - path_regex: secrets/.*\.sops\.yaml$

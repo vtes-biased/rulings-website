@@ -44,7 +44,7 @@ rebuild.
   is no local password, no local role ladder, no admin page.
 - **No name or email.** A user is a VEKN id.
 - **No confirmation modals, no save buttons, no multi-step commit flows** — see
-  [dogmas.md](dogmas.md).
+  [principles.md](principles.md).
 - **No multi-worker deployment.** The rulings index lives in-process and is mutated on approval.
 
 ## Shape

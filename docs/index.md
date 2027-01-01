@@ -1,4 +1,4 @@
-# Wiki — the map
+# Docs — the map
 
 Source of truth for *what is* and *what was decided*. Code is the source of truth for *how*.
 Plans, findings and reasoning journeys do not live here — they die with their task.
@@ -12,10 +12,10 @@ Plans, findings and reasoning journeys do not live here — they die with their 
 - [operations.md](operations.md) — local dev, the test harness, CI and release.
 - [deploy.md](deploy.md) — gravelines: the ansible play, the secrets, the operator runbook.
 
-## Dogmas
+## Principles
 
-- [dogmas.md](dogmas.md) — the paradigms chosen by the human: data, edit UX, code, testing,
-  dependencies, commits. Ingress and egress check against this page.
+- [principles.md](principles.md) — the paradigms chosen by the owner: data, edit UX, code, testing,
+  dependencies, commits. Intake and review check against this page.
 
 ## Domain
 
@@ -26,5 +26,5 @@ Plans, findings and reasoning journeys do not live here — they die with their 
 
 ## The board
 
-[`../BOARD.md`](../BOARD.md) holds what must change. Nothing in this wiki is an ask; nothing on the
+[`../BOARD.md`](../BOARD.md) holds what must change. Nothing in `docs/` is an ask; nothing on the
 board is context.

@@ -41,7 +41,7 @@ is mutated in place, the app **must run as a single worker**.
 ### Setup
 
 ```shell
-touch .env       # local config; see wiki/operations.md for every var the app reads
+touch .env       # local config; see docs/operations.md for every var the app reads
 mise run update  # npm update + uv sync --upgrade --group dev
 ```
 
@@ -81,15 +81,15 @@ Pushing the `v*` tag runs the suite as a gate and, if green, attaches the wheel,
 `requirements.txt` to a GitHub Release. **Deploy is a separate, manual step** — `mise run
 ansible:deploy` fetches that Release and ships it to gravelines (systemd, nginx, managed Postgres, GitHub
 App secrets). The operator runbook — vault password, secrets layout, OAuth client registration — is
-[`wiki/deploy.md`](wiki/deploy.md).
+[`docs/deploy.md`](docs/deploy.md).
 
 ## Working in this repository
 
 The repo runs a documentation-first harness. Three lifespans, and every artifact has exactly one:
-code is permanent, [`wiki/`](wiki/index.md) is the standing source of truth for *what is* and *what
+code is permanent, [`docs/`](docs/index.md) is the standing source of truth for *what is* and *what
 was decided*, and task context is ephemeral. [`BOARD.md`](BOARD.md) holds what must change — the goal
 is zero, and completion is deletion.
 
-Read [`wiki/index.md`](wiki/index.md) before changing anything, and
-[`wiki/dogmas.md`](wiki/dogmas.md) before arguing with it. `CLAUDE.md` points agents at the same
+Read [`docs/index.md`](docs/index.md) before changing anything, and
+[`docs/principles.md`](docs/principles.md) before arguing with it. `AGENTS.md` (`CLAUDE.md`) points agents at the same
 places.
