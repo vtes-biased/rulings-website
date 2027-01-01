@@ -276,7 +276,7 @@ async def recent_changes(repo: git.Repo, limit: int = 8) -> list[dict]:
 
 
 async def async_yaml_load(f: aiofiles.threadpool.text.AsyncTextIOWrapper) -> typing.Any:
-    buffer = io.StringIO(await f.read())  # ty: ignore[unresolved-attribute]  # aiofiles stub gap
+    buffer = io.StringIO(await f.read())  # ty: ignore[missing-attribute]  # aiofiles stub gap
     return yaml.safe_load(buffer)
 
 
@@ -373,7 +373,7 @@ def serialize_ruling(
 async def async_yaml_dump(f: aiofiles.threadpool.text.AsyncTextIOWrapper, data: typing.Any) -> None:
     buffer = io.StringIO()
     yaml.dump(data, buffer, **YAML_PARAMS)
-    await f.write(buffer.getvalue())  # ty: ignore[unresolved-attribute]  # aiofiles stub gap
+    await f.write(buffer.getvalue())  # ty: ignore[missing-attribute]  # aiofiles stub gap
 
 
 async def commit_index(
