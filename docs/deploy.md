@@ -6,7 +6,8 @@ packages including Postgres, nginx and certbot, ssh/ufw/tuning, PG backups, Allo
 hardened systemd unit running **single-worker** hypercorn behind an nginx/TLS vhost at
 `rulings.krcg.org`.
 
-**Deploy is manual.** CI only builds and attaches the release artifacts — see
+**Deploy runs via CI (`Deploy` workflow, `workflow_dispatch` against the `production` environment)
+or from a laptop.** CI's `Release` workflow only builds and attaches the release artifacts — see
 [operations.md](operations.md). Ansible tooling comes from the repo-root project's `dev` group (the
 `ansible:*` tasks in `mise.toml` run from `ansible/` and call `uv run --project ..`).
 
