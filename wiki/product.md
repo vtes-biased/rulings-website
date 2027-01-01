@@ -11,7 +11,12 @@
 - A page per card: its printed text, the rulings on it, and the rulings it inherits from every group
   it belongs to. Symbols render as glyphs, card names as hoverable links, references as badges.
 - A page per group: the group's rulings and its card membership.
-- A search box completing card names; groups are listed and browsable.
+- A page per reference (`references.html?uid=<id>`): its source URL and every card or group ruling
+  citing it (linking to each ruling's permalink), reachable from the main search box and from the
+  add-reference dialog when an existing reference matches. No top-level nav tab — players browse
+  cards and groups rather than raw citations.
+- A search box across cards, groups, references (by ID or URL) and rulings; groups are listed and
+  browsable.
 - The home page lists the latest rulings changes, newest first, each linking to the card or
   group page. Read off the `vtes-rulings` git history, not stored: a commit that only renames
   keys is not a change.
@@ -50,7 +55,8 @@ deliberately separated data sources, described in [proposals.md](proposals.md).
 
 The API's read side is public, no login (owner, 2026-11-11): `GET /api/card/<id>` (the card, its
 rulings with their ids, its groups, the rulings naming it), `/api/search?query=<text>`, `/api/group`,
-`/api/group/<id>` and `/api/reference`. Other tools read it, so these shapes are a contract.
+`/api/group/<id>`, `/api/reference` and `/api/reference/<id>` (the reference and every card or group
+ruling citing it). Other tools read it, so these shapes are a contract.
 
 ## Status (2026-08-30)
 

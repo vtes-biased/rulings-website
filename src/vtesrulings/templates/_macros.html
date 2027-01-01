@@ -1,12 +1,13 @@
 {# Read-mode ruling record card. The island (#38) hydrates edit mode from data-ruling/data-source.
-   `anchor` adds a stable #r-<uid> target + copy-link (read pages only, not the proposal diff). #}
-{% macro ruling_card(ruling, source, anchor=false) %}
+   `anchor` adds a stable #r-<uid> target + copy-link (card/group pages); `link` jumps to it from elsewhere. #}
+{% macro ruling_card(ruling, source, anchor=false, link="") %}
 <article class="ruling ruling--{{ ruling.state|lower }}"{% if anchor %} id="r-{{ ruling.uid }}"{% endif %} data-source="{{ source }}" data-ruling='{{ ruling | tojson }}'>
-    {% if anchor %}<div class="ruling__head">{% endif %}
+    {% if anchor or link %}<div class="ruling__head">{% endif %}
     {% if ruling.state != 'ORIGINAL' %}<span class="ruling__chip">{{ ruling.state|lower }}</span>{% endif %}
     {% if ruling.kind == 'REMINDER' %}<span class="ruling__reminder">reminder</span>{% endif %}
     {% if ruling.target.uid != source %}<a class="ruling__group" href="groups.html?uid={{ ruling.target.uid }}{{ search_params_2 }}">{{ ruling.target.name }}</a>{% endif %}
-    {% if anchor %}<a class="ruling__anchor" href="#r-{{ ruling.uid }}" data-copy-link aria-label="Copy link to this ruling" title="Copy link to this ruling">{{ icon("link") }}</a></div>{% endif %}
+    {% if anchor %}<a class="ruling__anchor" href="#r-{{ ruling.uid }}" data-copy-link aria-label="Copy link to this ruling" title="Copy link to this ruling">{{ icon("link") }}</a>{% elif link %}<a class="ml-auto shrink-0 text-xs text-text-muted no-underline hover:text-text" href="{{ link }}">Open →</a>{% endif %}
+    {% if anchor or link %}</div>{% endif %}
     <div class="ruling__text">{{ ruling | rulingbody | safe }}</div>
     {% if ruling.references %}
     <div class="ruling__refs">

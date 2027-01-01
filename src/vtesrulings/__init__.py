@@ -412,6 +412,40 @@ async def index(request: Request, page: str, user: db.User | None = Depends(api.
             context["recent_changes"] = await repository.recent_changes(
                 request.app.state.rulings_repo
             )
+    elif page == "references.html":
+        uid = request.query_params.get("uid", None)
+        if uid:
+            try:
+                ref = asdict(manager.get_reference(uid, deleted=True))
+                rulings = manager.get_reference_rulings(uid, deleted=True)
+                by_target: dict[str, dict] = {}
+                for ruling in rulings:
+                    entry = by_target.setdefault(
+                        ruling.target.uid,
+                        {
+                            "target": asdict(ruling.target),
+                            "is_group": ruling.target.uid.startswith(("G", "P")),
+                            "rulings": [],
+                        },
+                    )
+                    entry["rulings"].append(asdict(ruling))
+                ref["targets"] = list(by_target.values())
+                ref["rulings_count"] = len(rulings)
+                # Named `reference` (not `current`) so layout.html does not load the edit island.
+                context["reference"] = ref
+                context["page_title"] = f"{ref['uid']} — V:TES Rulings"
+                context["og"] = {
+                    "title": ref["uid"],
+                    "description": (
+                        f"Official V:TES rulings citing {ref['uid']} — "
+                        f"{len(rulings)} ruling{'' if len(rulings) == 1 else 's'}."
+                    ),
+                    "url": (
+                        f"{discord.SITE_URL_BASE}/references.html?uid={urllib.parse.quote(uid)}"
+                    ),
+                }
+            except KeyError:
+                raise HTTPException(404)
     elif page == "proposal.html":
         if user:
             mine = [

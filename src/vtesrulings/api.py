@@ -192,16 +192,16 @@ async def complete_card(request: Request):
 
 
 #: Per-section caps on the grouped search dropdown.
-SEARCH_MIN, SEARCH_CARD_CAP, SEARCH_GROUP_CAP, SEARCH_RULING_CAP = 2, 8, 8, 12
+SEARCH_MIN, SEARCH_CARD_CAP, SEARCH_GROUP_CAP, SEARCH_REF_CAP, SEARCH_RULING_CAP = 2, 8, 8, 8, 12
 
 
 @router.get("/search")
 async def search(request: Request, manager: proposal.Manager = Depends(proposal_readonly)):
-    """Grouped full-text search for the main box: card names (prefix), group names and ruling
-    texts (substring). Everything is in-memory, so a plain scan is plenty."""
+    """Grouped full-text search for the main box: card names (prefix), group names, references
+    (id or URL), and ruling texts (substring). Everything is in-memory, so a plain scan is plenty."""
     text = request.query_params.get("query", "").strip()
     if len(text) < SEARCH_MIN:
-        return {"cards": [], "groups": [], "rulings": []}
+        return {"cards": [], "groups": [], "references": [], "rulings": []}
     q = text.lower()
     cards = [
         {"label": card.unique_name, "url": f"index.html?uid={card.id}"}
@@ -214,6 +214,18 @@ async def search(request: Request, manager: proposal.Manager = Depends(proposal_
                 {"label": group.name or "Unnamed group", "url": f"groups.html?uid={group.uid}"}
             )
             if len(groups) >= SEARCH_GROUP_CAP:
+                break
+    references = []
+    for ref in manager.all_references():
+        if q in ref.uid.lower() or q in ref.url.lower():
+            references.append(
+                {
+                    "label": ref.uid,
+                    "source_url": ref.url,
+                    "url": f"references.html?uid={urllib.parse.quote(ref.uid)}",
+                }
+            )
+            if len(references) >= SEARCH_REF_CAP:
                 break
     rulings = []
     for ruling in manager.all_rulings():
@@ -238,7 +250,7 @@ async def search(request: Request, manager: proposal.Manager = Depends(proposal_
         )
         if len(rulings) >= SEARCH_RULING_CAP:
             break
-    return {"cards": cards, "groups": groups, "rulings": rulings}
+    return {"cards": cards, "groups": groups, "references": references, "rulings": rulings}
 
 
 @router.get("/card/{card_id}")
@@ -404,6 +416,18 @@ async def approve_proposal(ctx: ProposalCtx = Depends(proposal_update)):
 @router.get("/reference")
 async def get_reference(manager: proposal.Manager = Depends(proposal_readonly)):
     return [asdict(ref) for ref in manager.all_references()]
+
+
+@router.get("/reference/{reference_id}")
+async def get_reference_detail(
+    reference_id: str, manager: proposal.Manager = Depends(proposal_readonly)
+):
+    try:
+        ret = asdict(manager.get_reference(reference_id))
+        ret["rulings"] = [asdict(r) for r in manager.get_reference_rulings(reference_id)]
+        return ret
+    except KeyError:
+        raise HTTPException(404)
 
 
 @router.post("/reference/search")

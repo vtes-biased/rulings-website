@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import ruling_card, state_chip, group_chip, group_name with context %}
+
+{% block scripts %}
+<script async src="/static/dist/js/index.js?v={{ version }}" type="module"></script>
+{% endblock %}
+
+{% block content %}
+<search>
+    <form id="referenceSearchForm" class="relative my-3 max-w-xl" onsubmit="return false;">
+        <input type="search" id="referenceSearchInput" placeholder="Search cards, groups, references, rulings"
+            class="input autocomplete" data-server="/api/search"
+            data-suggestions-threshold="2" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </form>
+</search>
+
+{% if reference %}
+<section class="my-4">
+    <div class="flex flex-wrap items-center gap-2">
+        <h2 class="font-mono text-2xl">{{ reference.uid }}</h2>
+        {% if reference.state != 'ORIGINAL' %}{{ state_chip(reference.state) }}{% endif %}
+        {% if reference.date %}<span class="badge font-mono">{{ reference.date }}</span>{% endif %}
+    </div>
+    <p class="mt-2 text-sm">
+        <a href="{{ reference.url }}" target="_blank" rel="noopener" class="break-all">{{ reference.url }}</a>
+    </p>
+</section>
+
+<section class="my-4">
+    <h3 class="text-lg">
+        Used in {{ reference.rulings_count }} ruling{{ 's' if reference.rulings_count != 1 }}
+    </h3>
+    {% for entry in reference.targets %}
+    <div class="my-3">
+        <h4 class="text-base">
+            {% if entry.is_group %}{{ group_chip() }}
+            <a href="groups.html?uid={{ entry.target.uid }}{{ search_params_2 }}">{{ group_name(entry.target.name) }}</a>
+            {% else %}<a href="index.html?uid={{ entry.target.uid }}{{ search_params_2 }}">{{ entry.target.name }}</a>{% endif %}
+        </h4>
+        {% for ruling in entry.rulings %}
+        {% set target_page = "groups.html" if entry.is_group else "index.html" %}
+        {{ ruling_card(ruling, entry.target.uid, link=target_page ~ "?uid=" ~ entry.target.uid ~ search_params_2 ~ "#r-" ~ ruling.uid) }}
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="my-2 text-text-muted">Not cited by any ruling.</p>
+    {% endfor %}
+</section>
+{% else %}
+<section class="my-6 max-w-2xl">
+    <h1 class="text-2xl">References</h1>
+    <p class="mt-2 text-text-muted">
+        Search above by reference ID (for example <code class="font-mono text-text">LSJ 20040518</code> or
+        <code class="font-mono text-text">RBK trifle</code>) or URL to see every ruling citing it.
+    </p>
+</section>
+{% endif %}
+{% endblock %}

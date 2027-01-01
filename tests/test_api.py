@@ -1540,6 +1540,80 @@ async def test_proposal_list_and_comments_respect_ownership_and_approver_role(cl
     ).status_code == 200
 
 
+async def test_get_reference_detail_and_overlay(client):
+    """A reference detail reports the reference and every card or group ruling citing it (without
+    duplicating group rulings onto member cards), respecting active proposal edits."""
+    assert (await client.get("/api/reference/LSJ 19990101")).status_code == 404
+    # public read, no login: group ruling appears once under its group, never per member card
+    ref = (await client.get("/api/reference/LSJ 20100204")).json()
+    assert set(ref) == {"uid", "url", "source", "date", "state", "rulings"}
+    assert (ref["uid"], ref["source"], ref["date"], ref["state"]) == (
+        "LSJ 20100204",
+        "LSJ",
+        "2010-02-04",
+        "ORIGINAL",
+    )
+    assert any((r["target"]["uid"], r["uid"]) == ("G00110", "B4AFOOMF") for r in ref["rulings"])
+    assert not any(r["target"]["uid"] == "100038" for r in ref["rulings"])
+
+    prop_uid = await login_and_proposal(client)
+    # adding a ruling citing ANK 20221011-3 appears NEW; editing KRO5H6MD off it removes it
+    added = (
+        await client.post("/api/ruling/100015", json={"text": "New usage [ANK 20221011-3]"})
+    ).json()
+    await client.put("/api/ruling/100002/KRO5H6MD", json={"text": "Moved ref [RTR 20070707]"})
+    ank = (await client.get("/api/reference/ANK 20221011-3")).json()
+    ank_pairs = {(r["target"]["uid"], r["uid"], r["state"]) for r in ank["rulings"]}
+    assert ("100015", added["uid"], "NEW") in ank_pairs
+    assert not any(r["uid"] == "KRO5H6MD" for r in ank["rulings"])
+    rtr = (await client.get("/api/reference/RTR 20070707")).json()
+    assert ("100002", "KRO5H6MD", "MODIFIED") in {
+        (r["target"]["uid"], r["uid"], r["state"]) for r in rtr["rulings"]
+    }
+
+    # deleting a group removes its rulings from the API view, while the SSR page shows them DELETED
+    assert (await client.delete("/api/group/G00110")).status_code == 200
+    after_delete = (await client.get("/api/reference/LSJ 20100204")).json()
+    assert not any(r["target"]["uid"] == "G00110" for r in after_delete["rulings"])
+    page = await client.get(f"/references.html?uid=LSJ 20100204&prop={prop_uid}")
+    assert page.status_code == 200
+    assert "ruling--deleted" in page.text
+    assert "island.js" not in page.text  # references page is read-only even in an editable proposal
+
+    # a brand-new reference with no citing rulings yet resolves with an empty rulings list
+    assert (
+        await client.post(
+            "/api/reference",
+            json={
+                "uid": "ANK 20210102",
+                "url": "https://www.vekn.net/forum/rules-questions/unused",
+            },
+        )
+    ).status_code == 200
+    unused = (await client.get("/api/reference/ANK 20210102")).json()
+    assert (unused["state"], unused["rulings"]) == ("NEW", [])
+
+
+async def test_search_includes_references_and_reference_page(client):
+    """Main search matches references by ID or URL and links to references.html?uid=...; the
+    reference page renders the source URL, group chips, and target permalinks."""
+    by_id = (await client.get("/api/search?query=ANK 20221011-3")).json()
+    assert any(
+        r["label"] == "ANK 20221011-3" and r["url"] == "references.html?uid=ANK%2020221011-3"
+        for r in by_id["references"]
+    )
+    by_url = (await client.get("/api/search?query=74643-419-operation")).json()
+    assert any(r["label"] == "ANK 20221011-3" for r in by_url["references"])
+
+    assert (await client.get("/references.html")).status_code == 200
+    assert (await client.get("/references.html?uid=NOPE")).status_code == 404
+    page = await client.get("/references.html?uid=LSJ 20100204")
+    assert page.status_code == 200
+    assert "LSJ 20100204" in page.text
+    assert ">group</span>" in page.text
+    assert "groups.html?uid=G00110#r-B4AFOOMF" in page.text
+
+
 async def test_approval_needs_the_approver_flag_and_publishes(client, fake_discord):
     """Approval is the one gated action left: a plain member is refused, an archon approver
     merges the overlay into the YAML, pushes it, announces it and drops the proposal row.

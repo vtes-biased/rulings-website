@@ -192,7 +192,7 @@ function setupGroups() {
     })
 }
 
-// --- autocomplete: live search over {cards,groups,rulings}, each item carrying its own url. ---
+// --- autocomplete: live search over {cards,groups,references,rulings}, each item carrying its own url. ---
 interface AcItem { label: string; href: string; secondary?: string }
 
 function setupAutocomplete(input: HTMLInputElement) {
@@ -224,6 +224,7 @@ function setupAutocomplete(input: HTMLInputElement) {
         return [
             { title: "Cards", items: (data.cards || []).map((c: any) => ({ label: c.label, href: c.url })) },
             { title: "Groups", items: (data.groups || []).map((g: any) => ({ label: g.label, href: g.url })) },
+            { title: "References", items: (data.references || []).map((r: any) => ({ label: r.label, href: r.url, secondary: r.source_url })) },
             { title: "Rulings", items: (data.rulings || []).map((r: any) => ({ label: r.target, href: r.url, secondary: r.label })) },
         ]
     }

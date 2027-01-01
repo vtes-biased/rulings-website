@@ -17,8 +17,31 @@
     let labelReadonly = $state(false)
     let urlError = $state("")
     let existing = $state<Reference | null>(null) // set → offer "Add existing", else "Add new"
+    let usageCount = $state<number | null>(null)
     let computed = $state("") // the id the server proposed, to tell it from one the editor typed
     let rbk = $state("")
+
+    $effect(() => {
+        const uid = existing?.uid
+        usageCount = null
+        if (!uid) return
+        let cancelled = false
+        const prop = new URLSearchParams(window.location.search).get("prop")
+        fetch(`/api/reference/${encodeURIComponent(uid)}`, {
+            headers: prop ? { "X-Proposal": prop } : undefined,
+        })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+                if (!cancelled && data && Array.isArray(data.rulings)) usageCount = data.rulings.length
+            })
+            .catch(() => { /* ignore transient lookup errors */ })
+        return () => { cancelled = true }
+    })
+
+    function referenceHref(uid: string): string {
+        const prop = new URLSearchParams(window.location.search).get("prop")
+        return `references.html?uid=${encodeURIComponent(uid)}${prop ? `&prop=${encodeURIComponent(prop)}` : ""}`
+    }
 
     async function search(body: Record<string, string>): Promise<Response> {
         return fetch("/api/reference/search", {
@@ -129,6 +152,15 @@
             <input type="text" class="input" placeholder="Label" bind:value={label} readonly={labelReadonly}
                 oninput={onLabelInput} title="Author trigram followed by date (YYYYMMDD)">
             <div class="text-xs text-text-muted">Example: "ANK 20240224" (suffix, if any, is computed)</div>
+            {#if existing && usageCount !== null}
+            <div class="text-xs text-text-muted">
+                {#if usageCount === 0}
+                Not used in any ruling yet.
+                {:else}
+                Used in <a href={referenceHref(existing.uid)} target="_blank" rel="noopener">{usageCount} {usageCount === 1 ? "ruling" : "rulings"} →</a>
+                {/if}
+            </div>
+            {/if}
             <hr class="border-hairline">
             <select class="input" bind:value={rbk} onchange={onRbk} aria-label="Select Rulebook reference">
                 <option value="">— Or choose a Rulebook reference —</option>

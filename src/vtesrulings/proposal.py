@@ -78,6 +78,27 @@ class Manager:
             return rev_base[url]
         raise KeyError()
 
+    def get_reference_rulings(self, uid: str, deleted: bool = False) -> list[models.Ruling]:
+        """Return all card and group rulings citing the given reference uid."""
+        rulings = []
+        for ruling in self.all_rulings(deleted=deleted):
+            group = self.prop.groups.get(ruling.target.uid)
+            if group and group.state == models.State.DELETED:
+                if not deleted:
+                    continue
+                ruling = copy.copy(ruling)
+                ruling.state = models.State.DELETED
+            if any(ref.uid == uid for ref in ruling.references):
+                rulings.append(ruling)
+        rulings.sort(
+            key=lambda r: (
+                not r.target.uid.startswith(("G", "P")),
+                r.target.name.lower(),
+                r.uid,
+            )
+        )
+        return rulings
+
     def all_groups(self, deleted: bool = False) -> typing.Generator[models.Group]:
         for group in sorted(self.prop.groups.values(), key=lambda g: g.name if g else ""):
             if group.state == models.State.DELETED and not deleted:
