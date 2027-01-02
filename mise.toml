@@ -2,7 +2,7 @@
 node = "24"
 python = "3.13"
 sops = "3.13"
-uv = "0.13"
+uv = "0.14"
 
 [tasks.update]
 description = "Install / refresh dev dependencies (python + npm)"
