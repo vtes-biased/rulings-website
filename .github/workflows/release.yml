@@ -58,20 +58,20 @@ jobs:
           python-version: "3.13"
 
       - name: Install python dependencies
-        run: uv sync --group dev
+        run: uv sync --frozen --group dev
 
       - name: Lint
         run: |
-          uv run ruff check
-          uv run ruff format --check
+          uv run --frozen ruff check
+          uv run --frozen ruff format --check
 
       - name: Typecheck
-        run: uv run ty check --error-on-warning --output-format github
+        run: uv run --frozen ty check --error-on-warning --output-format github
 
       - name: Test
         env:
           TESTING: "1"
-        run: uv run pytest
+        run: uv run --frozen pytest
 
   # Build the deployable artifacts and attach them to a GitHub Release. Only on a tag
   # push (workflow_dispatch runs the gate ad hoc without publishing).

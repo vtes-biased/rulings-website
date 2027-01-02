@@ -38,7 +38,7 @@ jobs:
 
       - name: Install Ansible collections
         working-directory: ansible
-        run: uv run --project .. ansible-galaxy collection install -r requirements.yml -p galaxy_collections
+        run: uv run --frozen --project .. ansible-galaxy collection install -r requirements.yml -p galaxy_collections
 
       - name: Configure SSH
         env:
@@ -62,7 +62,7 @@ jobs:
           if [ -n "$TAG" ]; then extra+=(-e "release_tag=$TAG"); fi
           if [ "$QUICK" = "true" ]; then extra+=(--tags app); fi
           SOPS_AGE_SSH_PRIVATE_KEY_FILE="$HOME/.ssh/deploy" \
-            uv run --project .. ansible-playbook -i inventories/production playbooks/deploy.yml "${extra[@]}"
+            uv run --frozen --project .. ansible-playbook -i inventories/production playbooks/deploy.yml "${extra[@]}"
 
       - name: Drop credentials
         if: always()

@@ -19,7 +19,7 @@ Single test: `TESTING=1 uv run pytest tests/test_api.py::test_get_card`. Fronten
 
 Both lockfiles — `uv.lock` and `package-lock.json` — are committed, and they are the pin: every
 build off a tag resolves to the versions that tag holds. CI and the ansible build install from them
-(`uv sync`, `npm ci`) and never resolve fresh; only `mise run update` moves them.
+(`uv sync --frozen`, `npm ci`) and never resolve fresh; only `mise run update` moves them.
 
 ## Runtime prerequisites
 

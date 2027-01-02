@@ -123,7 +123,7 @@ git push origin "v$new"
 [tasks."ansible:galaxy"]
 description = "Install Ansible collection dependencies into ansible/galaxy_collections"
 dir = "ansible"
-run = "uv run --project .. ansible-galaxy collection install -r requirements.yml -p galaxy_collections"
+run = "uv run --frozen --project .. ansible-galaxy collection install -r requirements.yml -p galaxy_collections"
 
 [tasks."ansible:build"]
 description = "Build the app wheel (bundles the compiled frontend) + export pinned requirements into ansible/build"
@@ -145,7 +145,7 @@ extra=""
 if [ -n "${RELEASE_TAG:-}" ]; then extra="-e release_tag=${RELEASE_TAG}"; fi
 if [ "${SOURCE:-}" = local ]; then mise run ansible:build; extra="$extra -e artifact_source=local"; fi
 if [ -n "${QUICK:-}" ]; then extra="$extra --tags app"; fi
-uv run --project .. ansible-playbook -i inventories/production playbooks/deploy.yml $extra
+uv run --frozen --project .. ansible-playbook -i inventories/production playbooks/deploy.yml $extra
 '''
 
 [tasks."ansible:dry-deploy"]
@@ -158,20 +158,20 @@ set -euo pipefail
 extra=""
 if [ -n "${RELEASE_TAG:-}" ]; then extra="-e release_tag=${RELEASE_TAG}"; fi
 if [ "${SOURCE:-}" = local ]; then mise run ansible:build; extra="$extra -e artifact_source=local"; fi
-uv run --project .. ansible-playbook -i inventories/production playbooks/deploy.yml --check --diff $extra
+uv run --frozen --project .. ansible-playbook -i inventories/production playbooks/deploy.yml --check --diff $extra
 '''
 
 [tasks."ansible:ping"]
 description = "Ansible ping — verify deploy-user SSH access to gravelines"
 dir = "ansible"
 depends = ["ansible:galaxy"]
-run = "uv run --project .. ansible rulings -i inventories/production -m ping"
+run = "uv run --frozen --project .. ansible rulings -i inventories/production -m ping"
 
 [tasks."ansible:lint"]
 description = "yamllint + ansible-lint on the ansible tree"
 dir = "ansible"
 depends = ["ansible:galaxy"]
 run = [
-  "uv run --project .. yamllint -s .",
-  "uv run --project .. ansible-lint",
+  "uv run --frozen --project .. yamllint -s .",
+  "uv run --frozen --project .. ansible-lint",
 ]
